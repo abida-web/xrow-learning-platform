@@ -35,7 +35,6 @@ function RouteComponent() {
   async function onSubmit(data: LoginForm) {
     await authClient.signIn.email(data, {
       onError: (error) => {
-        console.error('Login error:', error.error.message)
         toast.error(error?.error.message || 'An error occurred')
       },
       onSuccess: async () => {
@@ -49,14 +48,12 @@ function RouteComponent() {
 
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true)
-    sessionStorage.setItem('google_signin_pending', '1')
     try {
       await authClient.signIn.social({
         provider: 'google',
         callbackURL: '/',
       })
     } catch (error: any) {
-      sessionStorage.removeItem('google_signin_pending')
       const errorCode = error?.error?.code
       if (errorCode === 'account_not_linked') {
         toast.error(
@@ -74,19 +71,6 @@ function RouteComponent() {
 
   return (
     <div className="min-h-dvh grid lg:grid-cols-2">
-      {/* Loading overlay */}
-      {isDisabled && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-3">
-            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-orange-200 border-t-orange-500" />
-            <p className="text-sm font-medium text-gray-700">
-              {isGoogleLoading ? 'Redirecting to Google…' : 'Signing you in…'}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Illustration - full screen on lg, hidden on mobile */}
       <div className="hidden lg:block relative h-dvh w-full">
         <img
           src="/girl.png"
@@ -95,24 +79,9 @@ function RouteComponent() {
         />
       </div>
 
-      {/* Form side - full height, clean layout */}
       <div className="relative flex min-h-dvh flex-col bg-white">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-orange-100/40 blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-orange-50/60 blur-3xl" />
-        </div>
-
         <div className="relative flex flex-1 items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
           <div className="w-full max-w-sm">
-            <div className="mb-8 flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm shadow-orange-500/30">
-                <span className="text-base font-bold">X</span>
-              </div>
-              <span className="text-sm font-semibold tracking-tight text-gray-900">
-                Xrow
-              </span>
-            </div>
-
             <div className="mb-8 space-y-1.5">
               <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
                 Welcome back
@@ -127,7 +96,6 @@ function RouteComponent() {
               onSubmit={handleSubmit(onSubmit)}
               noValidate
             >
-              {/* Email */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="email"
@@ -160,7 +128,6 @@ function RouteComponent() {
                 )}
               </div>
 
-              {/* Password */}
               <div className="space-y-1.5">
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -204,7 +171,6 @@ function RouteComponent() {
                 )}
               </div>
 
-              {/* Submit button */}
               <button
                 type="submit"
                 disabled={isDisabled}
@@ -217,7 +183,6 @@ function RouteComponent() {
               </button>
             </form>
 
-            {/* OR divider */}
             <div className="my-6 flex items-center gap-3">
               <div className="h-px flex-1 bg-gray-200" />
               <span className="text-xs font-medium uppercase tracking-wider text-gray-400">
@@ -226,7 +191,6 @@ function RouteComponent() {
               <div className="h-px flex-1 bg-gray-200" />
             </div>
 
-            {/* Google button */}
             <button
               type="button"
               onClick={handleGoogleSignIn}

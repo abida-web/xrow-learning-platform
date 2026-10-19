@@ -4,6 +4,8 @@
 
 @import 'tw-animate-css';
 
+@import 'uploadthing/tw/v4';
+@source "../node_modules/@uploadthing/react/dist";
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -127,6 +129,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   background-color: #ffffff;
+  color: #020618;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -213,4 +216,13 @@ pre code {
     background-color: var(--background);
     color: var(--foreground);
   }
+}
+#nprogress .bar {
+  height: 3px !important;
+  background: oklch(70.5% 0.213 47.604) !important; /* blue-500 */
+}
+#nprogress .peg {
+  box-shadow:
+    0 0 10px oklch(69.9% 0.1868 47.512),
+    0 0 5px oklch(69.186% 0.18167 48.178) !important;
 }

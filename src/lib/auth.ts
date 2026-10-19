@@ -1,46 +1,66 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { admin as adminPlugin } from 'better-auth/plugins'
 import * as schema from '@/db/schema'
 import { db } from '@/db/index'
-import { admin } from 'better-auth/plugins'
+import { ac, admin as adminRole, student, user } from '@/lib/permissions'
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL
+
+if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+  throw new Error('Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET')
+}
+if (!BETTER_AUTH_URL) {
+  throw new Error('Missing BETTER_AUTH_URL')
+}
 
 export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+
   account: {
     accountLinking: {
       enabled: true,
       trustedProviders: ['google'],
     },
   },
+
   session: {
     expiresIn: 60 * 60 * 24 * 30, // 30 days
-    updateAge: 60 * 60 * 24 * 1, // 1 day
-  },
-
-  sessions: {
+    updateAge: 60 * 60 * 24, // 1 day
     cookieCache: {
       enabled: true,
       maxAge: 60 * 60 * 24 * 7, // 7 days
     },
   },
-  baseURL: process.env.BETTER_AUTH_URL,
+
+  baseURL: BETTER_AUTH_URL,
+
   socialProviders: {
     google: {
       prompt: 'select_account',
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      clientId: GOOGLE_CLIENT_ID,
+      clientSecret: GOOGLE_CLIENT_SECRET,
     },
   },
 
   plugins: [
-    admin({
-      defaultRole: 'user',
+    adminPlugin({
+      defaultRole: 'student',
+      ac,
+      roles: {
+        user,
+        student,
+        admin: adminRole,
+      },
     }),
     tanstackStartCookies(),
   ],
+
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: {

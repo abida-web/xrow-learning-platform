@@ -1,5 +1,11 @@
 import { relations } from 'drizzle-orm'
 import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
+import {
+  activityAttempts,
+  bookmarks,
+  enrollments,
+  lessonProgress,
+} from './courses-schema'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -81,6 +87,10 @@ export const verification = pgTable(
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  enrollments: many(enrollments),
+  attempts: many(activityAttempts),
+  lessonProgress: many(lessonProgress),
+  bookmarks: many(bookmarks),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({

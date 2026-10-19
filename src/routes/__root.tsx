@@ -2,6 +2,7 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  useRouterState,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
@@ -12,11 +13,16 @@ import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
 import { Toaster } from '#/components/ui/sonner'
-
+import NProgress from 'nprogress'
+import 'nprogress/nprogress.css'
+import { useEffect } from 'react'
 interface MyRouterContext {
   queryClient: QueryClient
 }
-
+NProgress.configure({
+  showSpinner: false,
+  trickleSpeed: 100,
+})
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
     meta: [
@@ -42,6 +48,16 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const isLoading = useRouterState({
+    select: (state) => state.status === 'pending',
+  })
+  useEffect(() => {
+    if (isLoading) {
+      NProgress.start()
+    } else {
+      NProgress.done()
+    }
+  }, [isLoading])
   return (
     <html lang="en">
       <head>

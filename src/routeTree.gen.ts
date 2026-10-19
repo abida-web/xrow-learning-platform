@@ -10,21 +10,51 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as adminRouteRouteImport } from './routes/(admin)/route'
+import { Route as dashboardRouteRouteImport } from './routes/(dashboard)/route'
+import { Route as ApiUploadthingRouteRouteImport } from './routes/api/uploadthing/route'
 import { Route as adminAdminIndexRouteImport } from './routes/(admin)/admin/index'
 import { Route as authLoginIndexRouteImport } from './routes/(auth)/login/index'
 import { Route as authSignUpIndexRouteImport } from './routes/(auth)/sign-up/index'
 import { Route as dashboardDashboardIndexRouteImport } from './routes/(dashboard)/dashboard/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as adminAdminCoursesIndexRouteImport } from './routes/(admin)/admin/courses/index'
+import { Route as adminAdminSettingsIndexRouteImport } from './routes/(admin)/admin/settings/index'
+import { Route as adminAdminStudentsIndexRouteImport } from './routes/(admin)/admin/students/index'
+import { Route as dashboardDashboardBookmarksIndexRouteImport } from './routes/(dashboard)/dashboard/bookmarks/index'
+import { Route as dashboardDashboardCoursesIndexRouteImport } from './routes/(dashboard)/dashboard/courses/index'
+import { Route as dashboardDashboardHelpIndexRouteImport } from './routes/(dashboard)/dashboard/help/index'
+import { Route as dashboardDashboardMyLearningIndexRouteImport } from './routes/(dashboard)/dashboard/my-learning/index'
+import { Route as dashboardDashboardProgressIndexRouteImport } from './routes/(dashboard)/dashboard/progress/index'
+import { Route as adminAdminCoursesChar91idChar93IndexRouteImport } from './routes/(admin)/admin/courses/[$id]/index'
+import { Route as dashboardDashboardCoursesChar91courseIdChar93IndexRouteImport } from './routes/(dashboard)/dashboard/courses/[$courseId]/index'
+import { Route as adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRouteImport } from './routes/(admin)/admin/courses/[$id]/modules/[$moduleId]/index'
+import { Route as dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRouteImport } from './routes/(dashboard)/dashboard/courses/[$courseId]/lessons/[$lessonId]/index'
+import { Route as adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRouteImport } from './routes/(admin)/admin/courses/[$id]/modules/[$moduleId]/lessons/[$lessonId]/index'
+import { Route as adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRouteImport } from './routes/(admin)/admin/courses/[$id]/modules/[$moduleId]/lessons/[$lessonId]/activities/[$activityId]/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const adminAdminIndexRoute = adminAdminIndexRouteImport.update({
-  id: '/(admin)/admin/',
-  path: '/admin/',
+const adminRouteRoute = adminRouteRouteImport.update({
+  id: '/(admin)',
   getParentRoute: () => rootRouteImport,
+} as any)
+const dashboardRouteRoute = dashboardRouteRouteImport.update({
+  id: '/(dashboard)',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUploadthingRouteRoute = ApiUploadthingRouteRouteImport.update({
+  id: '/api/uploadthing',
+  path: '/api/uploadthing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const adminAdminIndexRoute = adminAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => adminRouteRoute,
 } as any)
 const authLoginIndexRoute = authLoginIndexRouteImport.update({
   id: '/(auth)/login/',
@@ -37,64 +67,259 @@ const authSignUpIndexRoute = authSignUpIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const dashboardDashboardIndexRoute = dashboardDashboardIndexRouteImport.update({
-  id: '/(dashboard)/dashboard/',
+  id: '/dashboard/',
   path: '/dashboard/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => dashboardRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const adminAdminCoursesIndexRoute = adminAdminCoursesIndexRouteImport.update({
+  id: '/admin/courses/',
+  path: '/admin/courses/',
+  getParentRoute: () => adminRouteRoute,
+} as any)
+const adminAdminSettingsIndexRoute = adminAdminSettingsIndexRouteImport.update({
+  id: '/admin/settings/',
+  path: '/admin/settings/',
+  getParentRoute: () => adminRouteRoute,
+} as any)
+const adminAdminStudentsIndexRoute = adminAdminStudentsIndexRouteImport.update({
+  id: '/admin/students/',
+  path: '/admin/students/',
+  getParentRoute: () => adminRouteRoute,
+} as any)
+const dashboardDashboardBookmarksIndexRoute =
+  dashboardDashboardBookmarksIndexRouteImport.update({
+    id: '/dashboard/bookmarks/',
+    path: '/dashboard/bookmarks/',
+    getParentRoute: () => dashboardRouteRoute,
+  } as any)
+const dashboardDashboardCoursesIndexRoute =
+  dashboardDashboardCoursesIndexRouteImport.update({
+    id: '/dashboard/courses/',
+    path: '/dashboard/courses/',
+    getParentRoute: () => dashboardRouteRoute,
+  } as any)
+const dashboardDashboardHelpIndexRoute =
+  dashboardDashboardHelpIndexRouteImport.update({
+    id: '/dashboard/help/',
+    path: '/dashboard/help/',
+    getParentRoute: () => dashboardRouteRoute,
+  } as any)
+const dashboardDashboardMyLearningIndexRoute =
+  dashboardDashboardMyLearningIndexRouteImport.update({
+    id: '/dashboard/my-learning/',
+    path: '/dashboard/my-learning/',
+    getParentRoute: () => dashboardRouteRoute,
+  } as any)
+const dashboardDashboardProgressIndexRoute =
+  dashboardDashboardProgressIndexRouteImport.update({
+    id: '/dashboard/progress/',
+    path: '/dashboard/progress/',
+    getParentRoute: () => dashboardRouteRoute,
+  } as any)
+const adminAdminCoursesChar91idChar93IndexRoute =
+  adminAdminCoursesChar91idChar93IndexRouteImport.update({
+    id: '/admin/courses/$id/',
+    path: '/admin/courses/$id/',
+    getParentRoute: () => adminRouteRoute,
+  } as any)
+const dashboardDashboardCoursesChar91courseIdChar93IndexRoute =
+  dashboardDashboardCoursesChar91courseIdChar93IndexRouteImport.update({
+    id: '/dashboard/courses/$courseId/',
+    path: '/dashboard/courses/$courseId/',
+    getParentRoute: () => dashboardRouteRoute,
+  } as any)
+const adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute =
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRouteImport.update(
+    {
+      id: '/admin/courses/$id/modules/$moduleId/',
+      path: '/admin/courses/$id/modules/$moduleId/',
+      getParentRoute: () => adminRouteRoute,
+    } as any,
+  )
+const dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute =
+  dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRouteImport.update(
+    {
+      id: '/dashboard/courses/$courseId/lessons/$lessonId/',
+      path: '/dashboard/courses/$courseId/lessons/$lessonId/',
+      getParentRoute: () => dashboardRouteRoute,
+    } as any,
+  )
+const adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute =
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRouteImport.update(
+    {
+      id: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/',
+      path: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/',
+      getParentRoute: () => adminRouteRoute,
+    } as any,
+  )
+const adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute =
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRouteImport.update(
+    {
+      id: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/',
+      path: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/',
+      getParentRoute: () => adminRouteRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/uploadthing': typeof ApiUploadthingRouteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin/': typeof adminAdminIndexRoute
   '/login/': typeof authLoginIndexRoute
   '/sign-up/': typeof authSignUpIndexRoute
   '/dashboard/': typeof dashboardDashboardIndexRoute
+  '/admin/courses/': typeof adminAdminCoursesIndexRoute
+  '/admin/settings/': typeof adminAdminSettingsIndexRoute
+  '/admin/students/': typeof adminAdminStudentsIndexRoute
+  '/dashboard/bookmarks/': typeof dashboardDashboardBookmarksIndexRoute
+  '/dashboard/courses/': typeof dashboardDashboardCoursesIndexRoute
+  '/dashboard/help/': typeof dashboardDashboardHelpIndexRoute
+  '/dashboard/my-learning/': typeof dashboardDashboardMyLearningIndexRoute
+  '/dashboard/progress/': typeof dashboardDashboardProgressIndexRoute
+  '/admin/courses/$id/': typeof adminAdminCoursesChar91idChar93IndexRoute
+  '/dashboard/courses/$courseId/': typeof dashboardDashboardCoursesChar91courseIdChar93IndexRoute
+  '/admin/courses/$id/modules/$moduleId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute
+  '/dashboard/courses/$courseId/lessons/$lessonId/': typeof dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute
+  '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute
+  '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/uploadthing': typeof ApiUploadthingRouteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin': typeof adminAdminIndexRoute
   '/login': typeof authLoginIndexRoute
   '/sign-up': typeof authSignUpIndexRoute
   '/dashboard': typeof dashboardDashboardIndexRoute
+  '/admin/courses': typeof adminAdminCoursesIndexRoute
+  '/admin/settings': typeof adminAdminSettingsIndexRoute
+  '/admin/students': typeof adminAdminStudentsIndexRoute
+  '/dashboard/bookmarks': typeof dashboardDashboardBookmarksIndexRoute
+  '/dashboard/courses': typeof dashboardDashboardCoursesIndexRoute
+  '/dashboard/help': typeof dashboardDashboardHelpIndexRoute
+  '/dashboard/my-learning': typeof dashboardDashboardMyLearningIndexRoute
+  '/dashboard/progress': typeof dashboardDashboardProgressIndexRoute
+  '/admin/courses/$id': typeof adminAdminCoursesChar91idChar93IndexRoute
+  '/dashboard/courses/$courseId': typeof dashboardDashboardCoursesChar91courseIdChar93IndexRoute
+  '/admin/courses/$id/modules/$moduleId': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute
+  '/dashboard/courses/$courseId/lessons/$lessonId': typeof dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute
+  '/admin/courses/$id/modules/$moduleId/lessons/$lessonId': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute
+  '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/(admin)': typeof adminRouteRouteWithChildren
+  '/(dashboard)': typeof dashboardRouteRouteWithChildren
+  '/api/uploadthing': typeof ApiUploadthingRouteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/(admin)/admin/': typeof adminAdminIndexRoute
   '/(auth)/login/': typeof authLoginIndexRoute
   '/(auth)/sign-up/': typeof authSignUpIndexRoute
   '/(dashboard)/dashboard/': typeof dashboardDashboardIndexRoute
+  '/(admin)/admin/courses/': typeof adminAdminCoursesIndexRoute
+  '/(admin)/admin/settings/': typeof adminAdminSettingsIndexRoute
+  '/(admin)/admin/students/': typeof adminAdminStudentsIndexRoute
+  '/(dashboard)/dashboard/bookmarks/': typeof dashboardDashboardBookmarksIndexRoute
+  '/(dashboard)/dashboard/courses/': typeof dashboardDashboardCoursesIndexRoute
+  '/(dashboard)/dashboard/help/': typeof dashboardDashboardHelpIndexRoute
+  '/(dashboard)/dashboard/my-learning/': typeof dashboardDashboardMyLearningIndexRoute
+  '/(dashboard)/dashboard/progress/': typeof dashboardDashboardProgressIndexRoute
+  '/(admin)/admin/courses/$id/': typeof adminAdminCoursesChar91idChar93IndexRoute
+  '/(dashboard)/dashboard/courses/$courseId/': typeof dashboardDashboardCoursesChar91courseIdChar93IndexRoute
+  '/(admin)/admin/courses/$id/modules/$moduleId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute
+  '/(dashboard)/dashboard/courses/$courseId/lessons/$lessonId/': typeof dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute
+  '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute
+  '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/api/auth/$' | '/admin/' | '/login/' | '/sign-up/' | '/dashboard/'
+    | '/'
+    | '/api/uploadthing'
+    | '/api/auth/$'
+    | '/admin/'
+    | '/login/'
+    | '/sign-up/'
+    | '/dashboard/'
+    | '/admin/courses/'
+    | '/admin/settings/'
+    | '/admin/students/'
+    | '/dashboard/bookmarks/'
+    | '/dashboard/courses/'
+    | '/dashboard/help/'
+    | '/dashboard/my-learning/'
+    | '/dashboard/progress/'
+    | '/admin/courses/$id/'
+    | '/dashboard/courses/$courseId/'
+    | '/admin/courses/$id/modules/$moduleId/'
+    | '/dashboard/courses/$courseId/lessons/$lessonId/'
+    | '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/'
+    | '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$' | '/admin' | '/login' | '/sign-up' | '/dashboard'
+  to:
+    | '/'
+    | '/api/uploadthing'
+    | '/api/auth/$'
+    | '/admin'
+    | '/login'
+    | '/sign-up'
+    | '/dashboard'
+    | '/admin/courses'
+    | '/admin/settings'
+    | '/admin/students'
+    | '/dashboard/bookmarks'
+    | '/dashboard/courses'
+    | '/dashboard/help'
+    | '/dashboard/my-learning'
+    | '/dashboard/progress'
+    | '/admin/courses/$id'
+    | '/dashboard/courses/$courseId'
+    | '/admin/courses/$id/modules/$moduleId'
+    | '/dashboard/courses/$courseId/lessons/$lessonId'
+    | '/admin/courses/$id/modules/$moduleId/lessons/$lessonId'
+    | '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId'
   id:
     | '__root__'
     | '/'
+    | '/(admin)'
+    | '/(dashboard)'
+    | '/api/uploadthing'
     | '/api/auth/$'
     | '/(admin)/admin/'
     | '/(auth)/login/'
     | '/(auth)/sign-up/'
     | '/(dashboard)/dashboard/'
+    | '/(admin)/admin/courses/'
+    | '/(admin)/admin/settings/'
+    | '/(admin)/admin/students/'
+    | '/(dashboard)/dashboard/bookmarks/'
+    | '/(dashboard)/dashboard/courses/'
+    | '/(dashboard)/dashboard/help/'
+    | '/(dashboard)/dashboard/my-learning/'
+    | '/(dashboard)/dashboard/progress/'
+    | '/(admin)/admin/courses/$id/'
+    | '/(dashboard)/dashboard/courses/$courseId/'
+    | '/(admin)/admin/courses/$id/modules/$moduleId/'
+    | '/(dashboard)/dashboard/courses/$courseId/lessons/$lessonId/'
+    | '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/'
+    | '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  adminRouteRoute: typeof adminRouteRouteWithChildren
+  dashboardRouteRoute: typeof dashboardRouteRouteWithChildren
+  ApiUploadthingRouteRoute: typeof ApiUploadthingRouteRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  adminAdminIndexRoute: typeof adminAdminIndexRoute
   authLoginIndexRoute: typeof authLoginIndexRoute
   authSignUpIndexRoute: typeof authSignUpIndexRoute
-  dashboardDashboardIndexRoute: typeof dashboardDashboardIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -106,12 +331,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(admin)': {
+      id: '/(admin)'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof adminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(dashboard)': {
+      id: '/(dashboard)'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof dashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/uploadthing': {
+      id: '/api/uploadthing'
+      path: '/api/uploadthing'
+      fullPath: '/api/uploadthing'
+      preLoaderRoute: typeof ApiUploadthingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(admin)/admin/': {
       id: '/(admin)/admin/'
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof adminAdminIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof adminRouteRoute
     }
     '/(auth)/login/': {
       id: '/(auth)/login/'
@@ -132,7 +378,7 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof dashboardDashboardIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof dashboardRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -141,16 +387,174 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(admin)/admin/courses/': {
+      id: '/(admin)/admin/courses/'
+      path: '/admin/courses'
+      fullPath: '/admin/courses/'
+      preLoaderRoute: typeof adminAdminCoursesIndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(admin)/admin/settings/': {
+      id: '/(admin)/admin/settings/'
+      path: '/admin/settings'
+      fullPath: '/admin/settings/'
+      preLoaderRoute: typeof adminAdminSettingsIndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(admin)/admin/students/': {
+      id: '/(admin)/admin/students/'
+      path: '/admin/students'
+      fullPath: '/admin/students/'
+      preLoaderRoute: typeof adminAdminStudentsIndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(dashboard)/dashboard/bookmarks/': {
+      id: '/(dashboard)/dashboard/bookmarks/'
+      path: '/dashboard/bookmarks'
+      fullPath: '/dashboard/bookmarks/'
+      preLoaderRoute: typeof dashboardDashboardBookmarksIndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(dashboard)/dashboard/courses/': {
+      id: '/(dashboard)/dashboard/courses/'
+      path: '/dashboard/courses'
+      fullPath: '/dashboard/courses/'
+      preLoaderRoute: typeof dashboardDashboardCoursesIndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(dashboard)/dashboard/help/': {
+      id: '/(dashboard)/dashboard/help/'
+      path: '/dashboard/help'
+      fullPath: '/dashboard/help/'
+      preLoaderRoute: typeof dashboardDashboardHelpIndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(dashboard)/dashboard/my-learning/': {
+      id: '/(dashboard)/dashboard/my-learning/'
+      path: '/dashboard/my-learning'
+      fullPath: '/dashboard/my-learning/'
+      preLoaderRoute: typeof dashboardDashboardMyLearningIndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(dashboard)/dashboard/progress/': {
+      id: '/(dashboard)/dashboard/progress/'
+      path: '/dashboard/progress'
+      fullPath: '/dashboard/progress/'
+      preLoaderRoute: typeof dashboardDashboardProgressIndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(admin)/admin/courses/$id/': {
+      id: '/(admin)/admin/courses/$id/'
+      path: '/admin/courses/$id'
+      fullPath: '/admin/courses/$id/'
+      preLoaderRoute: typeof adminAdminCoursesChar91idChar93IndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(dashboard)/dashboard/courses/$courseId/': {
+      id: '/(dashboard)/dashboard/courses/$courseId/'
+      path: '/dashboard/courses/$courseId'
+      fullPath: '/dashboard/courses/$courseId/'
+      preLoaderRoute: typeof dashboardDashboardCoursesChar91courseIdChar93IndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(admin)/admin/courses/$id/modules/$moduleId/': {
+      id: '/(admin)/admin/courses/$id/modules/$moduleId/'
+      path: '/admin/courses/$id/modules/$moduleId'
+      fullPath: '/admin/courses/$id/modules/$moduleId/'
+      preLoaderRoute: typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(dashboard)/dashboard/courses/$courseId/lessons/$lessonId/': {
+      id: '/(dashboard)/dashboard/courses/$courseId/lessons/$lessonId/'
+      path: '/dashboard/courses/$courseId/lessons/$lessonId'
+      fullPath: '/dashboard/courses/$courseId/lessons/$lessonId/'
+      preLoaderRoute: typeof dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRouteImport
+      parentRoute: typeof dashboardRouteRoute
+    }
+    '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/': {
+      id: '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/'
+      path: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId'
+      fullPath: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/'
+      preLoaderRoute: typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/': {
+      id: '/(admin)/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/'
+      path: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId'
+      fullPath: '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/'
+      preLoaderRoute: typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
   }
 }
 
+interface adminRouteRouteChildren {
+  adminAdminIndexRoute: typeof adminAdminIndexRoute
+  adminAdminCoursesIndexRoute: typeof adminAdminCoursesIndexRoute
+  adminAdminSettingsIndexRoute: typeof adminAdminSettingsIndexRoute
+  adminAdminStudentsIndexRoute: typeof adminAdminStudentsIndexRoute
+  adminAdminCoursesChar91idChar93IndexRoute: typeof adminAdminCoursesChar91idChar93IndexRoute
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute: typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute: typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute: typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute
+}
+
+const adminRouteRouteChildren: adminRouteRouteChildren = {
+  adminAdminIndexRoute: adminAdminIndexRoute,
+  adminAdminCoursesIndexRoute: adminAdminCoursesIndexRoute,
+  adminAdminSettingsIndexRoute: adminAdminSettingsIndexRoute,
+  adminAdminStudentsIndexRoute: adminAdminStudentsIndexRoute,
+  adminAdminCoursesChar91idChar93IndexRoute:
+    adminAdminCoursesChar91idChar93IndexRoute,
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute:
+    adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93IndexRoute,
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute:
+    adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRoute,
+  adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute:
+    adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute,
+}
+
+const adminRouteRouteWithChildren = adminRouteRoute._addFileChildren(
+  adminRouteRouteChildren,
+)
+
+interface dashboardRouteRouteChildren {
+  dashboardDashboardIndexRoute: typeof dashboardDashboardIndexRoute
+  dashboardDashboardBookmarksIndexRoute: typeof dashboardDashboardBookmarksIndexRoute
+  dashboardDashboardCoursesIndexRoute: typeof dashboardDashboardCoursesIndexRoute
+  dashboardDashboardHelpIndexRoute: typeof dashboardDashboardHelpIndexRoute
+  dashboardDashboardMyLearningIndexRoute: typeof dashboardDashboardMyLearningIndexRoute
+  dashboardDashboardProgressIndexRoute: typeof dashboardDashboardProgressIndexRoute
+  dashboardDashboardCoursesChar91courseIdChar93IndexRoute: typeof dashboardDashboardCoursesChar91courseIdChar93IndexRoute
+  dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute: typeof dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute
+}
+
+const dashboardRouteRouteChildren: dashboardRouteRouteChildren = {
+  dashboardDashboardIndexRoute: dashboardDashboardIndexRoute,
+  dashboardDashboardBookmarksIndexRoute: dashboardDashboardBookmarksIndexRoute,
+  dashboardDashboardCoursesIndexRoute: dashboardDashboardCoursesIndexRoute,
+  dashboardDashboardHelpIndexRoute: dashboardDashboardHelpIndexRoute,
+  dashboardDashboardMyLearningIndexRoute:
+    dashboardDashboardMyLearningIndexRoute,
+  dashboardDashboardProgressIndexRoute: dashboardDashboardProgressIndexRoute,
+  dashboardDashboardCoursesChar91courseIdChar93IndexRoute:
+    dashboardDashboardCoursesChar91courseIdChar93IndexRoute,
+  dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute:
+    dashboardDashboardCoursesChar91courseIdChar93LessonsChar91lessonIdChar93IndexRoute,
+}
+
+const dashboardRouteRouteWithChildren = dashboardRouteRoute._addFileChildren(
+  dashboardRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  adminRouteRoute: adminRouteRouteWithChildren,
+  dashboardRouteRoute: dashboardRouteRouteWithChildren,
+  ApiUploadthingRouteRoute: ApiUploadthingRouteRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  adminAdminIndexRoute: adminAdminIndexRoute,
   authLoginIndexRoute: authLoginIndexRoute,
   authSignUpIndexRoute: authSignUpIndexRoute,
-  dashboardDashboardIndexRoute: dashboardDashboardIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
