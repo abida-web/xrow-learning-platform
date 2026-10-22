@@ -1,10 +1,9 @@
-import { auth } from '#/lib/auth'
 import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeaders } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import { db } from '#/db/index'
 import { lessons } from '#/db/schema'
 import { and, eq } from 'drizzle-orm'
+import { requireAdmin } from '#/lib/require-admin'
 
 const createLessonSchema = z.object({
   title: z.string().min(1),
@@ -24,18 +23,6 @@ const editLessonSchema = z.object({
 const deleteLessonSchema = z.object({
   lessonId: z.string().uuid(),
 })
-
-async function requireAdmin(action: string) {
-  const session = await auth.api.getSession({
-    headers: await getRequestHeaders(),
-  })
-
-  if (!session) throw new Error('You need to have an account')
-  if (session.user.role !== 'admin')
-    throw new Error(`You are not allowed to ${action}`)
-
-  return session
-}
 
 export const createLesson = createServerFn({ method: 'POST' })
   .validator(createLessonSchema)

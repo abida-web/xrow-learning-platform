@@ -4,7 +4,7 @@ export const statement = {
   course: ['create', 'read', 'update', 'delete', 'publish'],
   lesson: ['create', 'read', 'update', 'delete'],
   enrollment: ['create', 'read', 'update', 'delete'],
-  user: ['read', 'update', 'ban'],
+  user: ['read', 'update', 'ban', 'set-role'],
 } as const
 
 export const ac = createAccessControl(statement)
@@ -26,5 +26,5 @@ export const admin = ac.newRole({
   course: ['create', 'read', 'update', 'delete', 'publish'],
   lesson: ['create', 'read', 'update', 'delete'],
   enrollment: ['create', 'read', 'update', 'delete'],
-  user: ['read', 'update', 'ban'],
+  user: ['read', 'update', 'ban', 'set-role'],
 })

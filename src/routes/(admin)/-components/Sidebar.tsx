@@ -2,9 +2,11 @@ import { Link, linkOptions } from '@tanstack/react-router'
 import {
   BookOpen,
   GraduationCap,
+  HandPlatter,
   LayoutDashboard,
   ListCheck,
   Menu as MenuIcon,
+  PenBox,
   Settings,
   TrendingUp,
   X,
@@ -34,6 +36,12 @@ const options = linkOptions([
     to: '/admin/analytics',
     label: 'Analytics',
     icon: TrendingUp,
+    activeOptions: { exact: true },
+  },
+  {
+    to: '/admin/assignments',
+    label: 'Assignments',
+    icon: PenBox,
     activeOptions: { exact: true },
   },
   {

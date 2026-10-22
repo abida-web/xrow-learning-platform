@@ -16,6 +16,7 @@ import { Toaster } from '#/components/ui/sonner'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import { useEffect } from 'react'
+
 interface MyRouterContext {
   queryClient: QueryClient
 }
@@ -63,7 +64,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="text-black">
+      <body>
         <Toaster />
         {children}
         <TanStackDevtools

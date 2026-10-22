@@ -34,10 +34,7 @@ export const lessonRelation = relations(lessons, ({ one, many }) => ({
   }),
   activities: many(activities),
   bookmarks: many(bookmarks),
-  progress: one(lessonProgress, {
-    fields: [lessons.id],
-    references: [lessonProgress.lessonId],
-  }),
+  progress: many(lessonProgress),
 }))
 
 // ─── Activity ────────────────────────────────────────────────────────────

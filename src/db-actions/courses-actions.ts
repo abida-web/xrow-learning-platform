@@ -4,11 +4,12 @@ import { db } from '#/db/index'
 import { activities, activityAttempts, courses, enrollments } from '#/db/schema'
 import { auth } from '#/lib/auth'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, ne, sql } from 'drizzle-orm'
 import slugify from 'slugify'
 import { Rustbox, RustboxRateLimitError } from 'rustbox'
-import type { AssignmentContent } from '../../types'
+import type { AssignmentContent, CodingChallengeContent } from '../../types'
 import { updateLessonProgress } from '#/server/progress'
+import { requireAdmin } from '#/lib/require-admin'
 
 const rustbox = new Rustbox(process.env.RUSTBOX_API_KEY!)
 
@@ -29,16 +30,49 @@ const deleteCourseSchema = z.object({
   courseId: z.string().uuid(),
 })
 
-async function requireAdmin(action: string) {
-  const session = await auth.api.getSession({
-    headers: await getRequestHeaders(),
+async function requireEnrolledActivity({
+  activityId,
+  courseId,
+  userId,
+  type,
+}: {
+  activityId: string
+  courseId: string
+  userId: string
+  type: 'practice' | 'quiz' | 'coding_challenge' | 'assignment'
+}) {
+  const activity = await db.query.activities.findFirst({
+    where: eq(activities.id, activityId),
+    with: {
+      lesson: {
+        with: {
+          module: {
+            with: { course: true },
+          },
+        },
+      },
+    },
   })
 
-  if (!session) throw new Error('You need to have an account')
-  if (session.user.role !== 'admin')
-    throw new Error(`You are not allowed to ${action}`)
+  if (
+    !activity ||
+    activity.type !== type ||
+    activity.lesson.module.courseId !== courseId ||
+    activity.lesson.module.course.status !== 'published'
+  ) {
+    throw new Error('Activity not found in this course')
+  }
 
-  return session
+  const enrollment = await db.query.enrollments.findFirst({
+    where: and(
+      eq(enrollments.userId, userId),
+      eq(enrollments.courseId, courseId),
+      ne(enrollments.status, 'dropped'),
+    ),
+  })
+  if (!enrollment) throw new Error('You are not enrolled in this course')
+
+  return activity
 }
 
 export const createCourse = createServerFn({ method: 'POST' })
@@ -117,7 +151,7 @@ export const deleteCourse = createServerFn({ method: 'POST' })
     return deletedCourse
   })
 const enrollmentSchema = z.object({
-  courseId: z.string(),
+  courseId: z.string().uuid(),
 })
 export const enrollToCourse = createServerFn({ method: 'POST' })
   .validator(enrollmentSchema)
@@ -147,7 +181,12 @@ export const enrollToCourse = createServerFn({ method: 'POST' })
       ),
     })
 
-    if (!existingEnrollment) {
+    if (existingEnrollment?.status === 'dropped') {
+      await db
+        .update(enrollments)
+        .set({ status: 'active', completedAt: null })
+        .where(eq(enrollments.id, existingEnrollment.id))
+    } else if (!existingEnrollment) {
       await db.insert(enrollments).values({
         userId: session.user.id,
         courseId,
@@ -159,8 +198,8 @@ export const enrollToCourse = createServerFn({ method: 'POST' })
   })
 const submitPracticeSchema = z.object({
   practiceQueAns: z.record(z.coerce.number(), z.string().min(1)),
-  activityId: z.string(),
-  courseId: z.string(),
+  activityId: z.string().uuid(),
+  courseId: z.string().uuid(),
 })
 export const submitPractice = createServerFn({ method: 'POST' })
   .validator(submitPracticeSchema)
@@ -172,11 +211,12 @@ export const submitPractice = createServerFn({ method: 'POST' })
     })
     if (!session) throw new Error('You must be logged in to submit answers')
 
-    const activity = await db.query.activities.findFirst({
-      where: and(eq(activities.id, activityId)),
+    const activity = await requireEnrolledActivity({
+      activityId,
+      courseId,
+      userId: session.user.id,
+      type: 'practice',
     })
-    if (!activity || activity.type !== 'practice')
-      throw new Error('Practice not found')
 
     const content = activity.content as {
       questions: { question: string; answer: string; hint?: string }[]
@@ -205,8 +245,10 @@ export const submitPractice = createServerFn({ method: 'POST' })
           and(
             eq(enrollments.userId, session.user.id),
             eq(enrollments.courseId, courseId),
+            ne(enrollments.status, 'dropped'),
           ),
         )
+        .for('update')
 
       if (!enrollment) throw new Error('You are not enrolled to course')
 
@@ -244,6 +286,8 @@ export const submitPractice = createServerFn({ method: 'POST' })
       return row
     })
 
+    await updateLessonProgress(session.user.id, activity.lessonId)
+
     return {
       success: true,
       attemptId: attempt.id,
@@ -256,8 +300,8 @@ export const submitPractice = createServerFn({ method: 'POST' })
 
 export const submitQuizeSchema = z.object({
   quizAns: z.record(z.coerce.number(), z.string().min(1)),
-  activityId: z.string(),
-  courseId: z.string(),
+  activityId: z.string().uuid(),
+  courseId: z.string().uuid(),
 })
 
 export const submitQuizes = createServerFn({ method: 'POST' })
@@ -270,10 +314,12 @@ export const submitQuizes = createServerFn({ method: 'POST' })
     })
     if (!session) throw new Error('You must be logged in to submit answers')
 
-    const activity = await db.query.activities.findFirst({
-      where: and(eq(activities.id, activityId)),
+    const activity = await requireEnrolledActivity({
+      activityId,
+      courseId,
+      userId: session.user.id,
+      type: 'quiz',
     })
-    if (!activity || activity.type !== 'quiz') throw new Error('Quiz not found')
 
     const content = activity.content as {
       questions: {
@@ -309,8 +355,10 @@ export const submitQuizes = createServerFn({ method: 'POST' })
           and(
             eq(enrollments.userId, session.user.id),
             eq(enrollments.courseId, courseId),
+            ne(enrollments.status, 'dropped'),
           ),
         )
+        .for('update')
 
       if (!enrollment) throw new Error('You are not enrolled to course')
 
@@ -344,9 +392,9 @@ export const submitQuizes = createServerFn({ method: 'POST' })
           submittedAt: new Date(),
         })
         .returning()
-      await updateLessonProgress(session.user.id, activity.lessonId)
       return row
     })
+    await updateLessonProgress(session.user.id, activity.lessonId)
 
     return {
       success: true,
@@ -359,8 +407,8 @@ export const submitQuizes = createServerFn({ method: 'POST' })
   })
 export const codingChallengeSchema = z.object({
   code: z.string(),
-  activityId: z.string(),
-  courseId: z.string(),
+  activityId: z.string().uuid(),
+  courseId: z.string().uuid(),
 })
 
 export const submitcodingChallenge = createServerFn({ method: 'POST' })
@@ -373,14 +421,17 @@ export const submitcodingChallenge = createServerFn({ method: 'POST' })
     })
     if (!session) throw new Error('You must be logged in to run test cases')
 
-    const activity: any = await db.query.activities.findFirst({
-      where: and(eq(activities.id, activityId)),
+    const activity = await requireEnrolledActivity({
+      activityId,
+      courseId,
+      userId: session.user.id,
+      type: 'coding_challenge',
     })
-    if (!activity || activity.type !== 'coding_challenge')
-      throw new Error('Coding challenge not found')
 
-    const testCases: { input: string; expectedOutput: string }[] =
-      activity.content?.testCases ?? []
+    const content = activity.content as CodingChallengeContent | null
+    if (!content) throw new Error('Coding challenge content is missing')
+
+    const testCases = content.testCases
     if (!testCases.length) throw new Error('No test cases')
 
     const wrappedCode = `
@@ -399,7 +450,7 @@ console.log(
       testCases.map(async (tc) => {
         try {
           const res = await rustbox.run({
-            language: activity.content.language,
+            language: content.language,
             code: wrappedCode,
             stdin: tc.input,
           })
@@ -447,6 +498,7 @@ console.log(
           and(
             eq(enrollments.userId, session.user.id),
             eq(enrollments.courseId, courseId),
+            ne(enrollments.status, 'dropped'),
           ),
         )
         .for('update')
@@ -481,9 +533,9 @@ console.log(
           submittedAt: new Date(),
         })
         .returning()
-      await updateLessonProgress(session.user.id, activity.lessonId)
       return row
     })
+    await updateLessonProgress(session.user.id, activity.lessonId)
 
     return {
       success: true,
@@ -495,31 +547,47 @@ console.log(
     }
   })
 
-export const submitAssignmentSchema = z.object({
-  githubUrl: z.string().url(),
-  activityId: z.string(),
-  courseId: z.string(),
-})
+export const submitAssignmentSchema = z
+  .object({
+    githubUrl: z.string().trim().min(1, 'Submission cannot be empty'),
+    activityId: z.string().uuid(),
+    courseId: z.string().uuid(),
+  })
+  .transform((v) => ({ ...v, submission: v.githubUrl }))
 
 export const submitAssignment = createServerFn({ method: 'POST' })
   .validator(submitAssignmentSchema)
   .handler(async ({ data }) => {
-    const { activityId, githubUrl, courseId } = data
+    const { activityId, submission, courseId } = data
 
     const session = await auth.api.getSession({
       headers: await getRequestHeaders(),
     })
     if (!session) throw new Error('You must be logged in to submit assignment')
 
-    const activity = await db.query.activities.findFirst({
-      where: and(eq(activities.id, activityId)),
+    const activity = await requireEnrolledActivity({
+      activityId,
+      courseId,
+      userId: session.user.id,
+      type: 'assignment',
     })
-    if (!activity || activity.type !== 'assignment')
-      throw new Error('Assignment not found')
 
-    const content = activity.content as AssignmentContent
+    const content = activity.content as AssignmentContent | null
+    if (!content) throw new Error('Assignment content is missing')
 
     const maxScore = content.maxScore ?? 100
+    const submissionType: string = content.submissionType
+
+    if (submissionType === 'url' || submissionType === 'file') {
+      const validUrl = z
+        .string()
+        .url()
+        .refine((value) => ['http:', 'https:'].includes(new URL(value).protocol))
+        .safeParse(submission)
+      if (!validUrl.success) {
+        throw new Error('Submission must be a valid HTTP or HTTPS URL')
+      }
+    }
 
     const attempt = await db.transaction(async (tx) => {
       const [enrollment] = await tx
@@ -529,6 +597,7 @@ export const submitAssignment = createServerFn({ method: 'POST' })
           and(
             eq(enrollments.userId, session.user.id),
             eq(enrollments.courseId, courseId),
+            ne(enrollments.status, 'dropped'),
           ),
         )
         .for('update')
@@ -561,12 +630,18 @@ export const submitAssignment = createServerFn({ method: 'POST' })
           answers: [
             {
               index: 0,
-              question: 'Submission URL',
-              submitted: githubUrl,
+              question:
+                submissionType === 'url'
+                  ? 'Submission URL'
+                  : submissionType === 'file'
+                    ? 'File link'
+                    : 'Written answer',
+              submitted: submission,
+              type: submissionType,
               correctAnswer: '',
               isCorrect: false,
             },
-          ],
+          ] as unknown as typeof activityAttempts.$inferInsert.answers,
           score: 0,
           maxScore,
           status: 'submitted',
@@ -583,4 +658,53 @@ export const submitAssignment = createServerFn({ method: 'POST' })
       attemptNumber: attempt.attemptNumber,
       maxScore,
     }
+  })
+const gradeAssignmentSchema = z.object({
+  activityattemptId: z.string().uuid(),
+  score: z.number().int().nonnegative(),
+})
+
+export const gradeTheAssignment = createServerFn({ method: 'POST' })
+  .validator(gradeAssignmentSchema)
+  .handler(async ({ data }) => {
+    const { activityattemptId, score } = data
+    await requireAdmin('grade assignments')
+
+    const attempt = await db.query.activityAttempts.findFirst({
+      where: and(
+        eq(activityAttempts.id, activityattemptId),
+        eq(activityAttempts.status, 'submitted'),
+      ),
+      with: {
+        activity: true,
+      },
+    })
+    if (!attempt || attempt.activity.type !== 'assignment')
+      throw new Error('Submitted assignment not found')
+
+    const content = attempt.activity.content as AssignmentContent | null
+    const maxScore = content?.maxScore ?? 100
+    if (!Number.isInteger(maxScore) || maxScore <= 0) {
+      throw new Error('Assignment maximum score is invalid')
+    }
+    if (score > maxScore) {
+      throw new Error('Score cannot exceed the assignment maximum score')
+    }
+
+    const gradedAttempts: Array<typeof activityAttempts.$inferSelect> = await db
+      .update(activityAttempts)
+      .set({ status: 'graded', maxScore, score })
+      .where(
+        and(
+          eq(activityAttempts.id, activityattemptId),
+          eq(activityAttempts.status, 'submitted'),
+        ),
+      )
+      .returning()
+
+    const gradedAttempt = gradedAttempts.at(0)
+    if (!gradedAttempt)
+      throw new Error('This assignment has already been graded')
+
+    return gradedAttempt
   })

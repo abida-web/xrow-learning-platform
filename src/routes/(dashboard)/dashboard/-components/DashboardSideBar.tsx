@@ -1,41 +1,26 @@
 import { Link, linkOptions } from '@tanstack/react-router'
 import {
   BarChart,
-  BarChart2,
   Bookmark,
   BookOpenIcon,
   CircleQuestionMark,
   Compass,
-  GraduationCap,
   LayoutDashboard,
-  ListCheck,
   Menu as MenuIcon,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
 
-const options = linkOptions([
+const navItems = [
   {
     to: '/dashboard',
     label: 'Dashboard',
     icon: LayoutDashboard,
     activeOptions: { exact: true },
-
-
-
-
-
-
-
-
-
-
-
   },
   {
     to: '/dashboard/courses',
-    label: 'Explor courses',
-    
+    label: 'Explore courses',
     icon: Compass,
     activeOptions: { exact: true },
   },
@@ -63,17 +48,18 @@ const options = linkOptions([
     icon: CircleQuestionMark,
     activeOptions: { exact: true },
   },
-])
+] as const
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className="mt-6 flex flex-col gap-1 text-slate-100">
-      {options.map((option) => {
-        const Icon = option.icon
+      {navItems.map((item) => {
+        const { label, icon: Icon, ...linkProps } = item
+
         return (
           <Link
-            {...option}
-            key={option.to}
+            key={item.to}
+            {...linkOptions(linkProps)} // 2. linkOptions only gets router props
             onClick={onNavigate}
             className="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] text-slate-400 transition-all hover:bg-white/5 hover:text-white"
             activeProps={{
@@ -82,7 +68,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             }}
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span>{option.label}</span>
+            <span>{label}</span>
           </Link>
         )
       })}

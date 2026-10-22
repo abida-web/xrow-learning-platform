@@ -7,6 +7,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Card } from '#/components/ui/card'
+
 export const Route = createFileRoute('/(dashboard)/dashboard/help/')({
   component: RouteComponent,
 })

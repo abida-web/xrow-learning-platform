@@ -41,7 +41,7 @@ export type CodingChallengeContent = {
 
 export type AssignmentContent = {
   instructions: string
-  submissionType: 'url'
+  submissionType: string
   maxScore?: number
 }
 

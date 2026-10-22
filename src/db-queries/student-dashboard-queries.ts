@@ -9,7 +9,7 @@ import { auth } from '#/lib/auth'
 import { db } from '@/db/index'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, ne } from 'drizzle-orm'
 
 export const getDashboardData = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -23,23 +23,43 @@ export const getDashboardData = createServerFn({ method: 'GET' }).handler(
     const [enrolledCourses] = await db
       .select({ totalEnrollments: count(enrollments.id) })
       .from(enrollments)
-      .where(eq(enrollments.userId, session.user.id))
-
-    const [completedLessons] = await db
-      .select({ total: count() })
-      .from(lessonProgress)
       .where(
         and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
+
+    const [learningTotals] = await db
+      .select({
+        totalLessons: count(lessons.id),
+        completedLessons: count(lessonProgress.id),
+      })
+      .from(enrollments)
+      .innerJoin(courses, eq(courses.id, enrollments.courseId))
+      .leftJoin(courseModules, eq(courseModules.courseId, courses.id))
+      .leftJoin(lessons, eq(lessons.moduleId, courseModules.id))
+      .leftJoin(
+        lessonProgress,
+        and(
+          eq(lessonProgress.lessonId, lessons.id),
           eq(lessonProgress.userId, session.user.id),
           eq(lessonProgress.status, 'completed'),
         ),
       )
-
-    const [totalLessons] = await db.select({ total: count() }).from(lessons)
+      .where(
+        and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
 
     const totalProgress =
-      totalLessons.total > 0
-        ? Math.round((completedLessons.total / totalLessons.total) * 100)
+      learningTotals.totalLessons > 0
+        ? Math.round(
+            (learningTotals.completedLessons / learningTotals.totalLessons) *
+              100,
+          )
         : 0
 
     const coursesProgress = await db
@@ -61,7 +81,12 @@ export const getDashboardData = createServerFn({ method: 'GET' }).handler(
           eq(lessonProgress.status, 'completed'),
         ),
       )
-      .where(eq(enrollments.userId, session.user.id))
+      .where(
+        and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
       .groupBy(courses.id)
       .limit(2)
 
@@ -80,8 +105,8 @@ export const getDashboardData = createServerFn({ method: 'GET' }).handler(
     return {
       totalEnrollments: enrolledCourses.totalEnrollments,
       totalProgress,
-      completedLessons: completedLessons.total,
-      totalLessons: totalLessons.total,
+      completedLessons: learningTotals.completedLessons,
+      totalLessons: learningTotals.totalLessons,
       coursesProgress: coursesProgress.map((c) => ({
         ...c,
         progress:

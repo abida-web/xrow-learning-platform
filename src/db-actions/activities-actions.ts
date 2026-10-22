@@ -1,22 +1,11 @@
-import { auth } from '#/lib/auth'
 import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeaders } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import { db } from '#/db/index'
-import { activities, courseModules, lessons } from '#/db/schema'
+import { activities } from '#/db/schema'
 import { and, eq } from 'drizzle-orm'
+import type { ActivityContent } from '../../types'
+import { requireAdmin } from '#/lib/require-admin'
 
-async function requireAdmin(action: string) {
-  const session = await auth.api.getSession({
-    headers: await getRequestHeaders(),
-  })
-
-  if (!session) throw new Error('You need to have an account')
-  if (session.user.role !== 'admin')
-    throw new Error(`You are not allowed to ${action}`)
-
-  return session
-}
 const createActivitySchema = z.object({
   title: z.string().min(1),
   type: z.enum([
@@ -28,8 +17,8 @@ const createActivitySchema = z.object({
     'assignment',
   ]),
   lessonId: z.string().uuid(),
-  content: z.string(),
-  position: z.number().optional(),
+  content: z.string().max(1_000_000),
+  position: z.number().int().nonnegative().optional(),
   isRequired: z.boolean(),
 })
 
@@ -44,8 +33,8 @@ const editActivitySchema = z.object({
     'assignment',
   ]),
   lessonId: z.string().uuid(),
-  content: z.string(),
-  position: z.number().optional(),
+  content: z.string().max(1_000_000),
+  position: z.number().int().nonnegative().optional(),
   isRequired: z.boolean(),
   activityId: z.string().uuid(),
 })
@@ -53,6 +42,104 @@ const editActivitySchema = z.object({
 const deleteActivitySchema = z.object({
   activityId: z.string().uuid(),
 })
+
+const activityContentSchemas = {
+  video: z.object({
+    url: z.string().url(),
+    duration: z.number().optional(),
+  }),
+  content: z.object({
+    introduction: z.string(),
+    sections: z.array(
+      z.object({
+        heading: z.string(),
+        body: z.string(),
+        code: z.object({ language: z.string(), value: z.string() }).nullable(),
+      }),
+    ),
+    keyNotes: z.array(z.string()),
+  }),
+  practice: z.object({
+    instructions: z.string(),
+    questions: z
+      .array(
+        z.object({
+          question: z.string().min(1),
+          answer: z.string().min(1),
+          hint: z.string().optional(),
+        }),
+      )
+      .min(1),
+  }),
+  quiz: z.object({
+    instructions: z.string().optional(),
+    passingScore: z.number().optional(),
+    questions: z
+      .array(
+        z.object({
+          question: z.string().min(1),
+          options: z.array(z.string().min(1)).min(2),
+          correctAnswer: z.string().min(1),
+          explanation: z.string().optional(),
+        }),
+      )
+      .min(1)
+      .superRefine((questions, context) => {
+        questions.forEach((question, index) => {
+          if (!question.options.includes(question.correctAnswer)) {
+            context.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Correct answer must be one of the question options',
+              path: [index, 'correctAnswer'],
+            })
+          }
+        })
+      }),
+  }),
+  coding_challenge: z.object({
+    instructions: z.string(),
+    language: z.string().min(1),
+    starterCode: z.string().optional(),
+    testCases: z
+      .array(
+        z.object({
+          input: z.string(),
+          expectedOutput: z.string(),
+        }),
+      )
+      .min(1),
+  }),
+  assignment: z.object({
+    instructions: z.string(),
+    submissionType: z.string().trim().min(1),
+    maxScore: z.number().int().positive().optional(),
+  }),
+} satisfies Record<
+  z.infer<typeof createActivitySchema>['type'],
+  z.ZodType<ActivityContent>
+>
+
+function parseActivityContent(
+  type: z.infer<typeof createActivitySchema>['type'],
+  rawContent: string,
+): ActivityContent {
+  let content: unknown
+  try {
+    content = JSON.parse(rawContent)
+  } catch {
+    throw new Error('Activity content must be valid JSON')
+  }
+
+  const parsed = activityContentSchemas[type].safeParse(content)
+  if (!parsed.success) {
+    const detail = parsed.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ')
+    throw new Error(`Invalid ${type} activity content: ${detail}`)
+  }
+
+  return parsed.data
+}
 
 export const createActivity = createServerFn({ method: 'POST' })
   .validator(createActivitySchema)
@@ -65,7 +152,7 @@ export const createActivity = createServerFn({ method: 'POST' })
         lessonId: data.lessonId,
         title: data.title,
         type: data.type,
-        content: data.content ? JSON.parse(data.content) : null,
+        content: parseActivityContent(data.type, data.content),
         position: data.position,
         isRequired: data.isRequired,
       })
@@ -84,7 +171,7 @@ export const editeActivity = createServerFn({ method: 'POST' })
       .set({
         title: data.title,
         type: data.type,
-        content: data.content ? JSON.parse(data.content) : null,
+        content: parseActivityContent(data.type, data.content),
         position: data.position,
         isRequired: data.isRequired,
       })

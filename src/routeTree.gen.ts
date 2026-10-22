@@ -9,15 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as adminRouteRouteImport } from './routes/(admin)/route'
 import { Route as dashboardRouteRouteImport } from './routes/(dashboard)/route'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
+import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as ApiUploadthingRouteRouteImport } from './routes/api/uploadthing/route'
 import { Route as adminAdminIndexRouteImport } from './routes/(admin)/admin/index'
 import { Route as authLoginIndexRouteImport } from './routes/(auth)/login/index'
 import { Route as authSignUpIndexRouteImport } from './routes/(auth)/sign-up/index'
 import { Route as dashboardDashboardIndexRouteImport } from './routes/(dashboard)/dashboard/index'
+import { Route as PublicAboutIndexRouteImport } from './routes/_public/about/index'
+import { Route as PublicContactIndexRouteImport } from './routes/_public/contact/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as adminAdminAnalyticsIndexRouteImport } from './routes/(admin)/admin/analytics/index'
+import { Route as adminAdminAssignmentsIndexRouteImport } from './routes/(admin)/admin/assignments/index'
 import { Route as adminAdminCoursesIndexRouteImport } from './routes/(admin)/admin/courses/index'
 import { Route as adminAdminSettingsIndexRouteImport } from './routes/(admin)/admin/settings/index'
 import { Route as adminAdminStudentsIndexRouteImport } from './routes/(admin)/admin/students/index'
@@ -33,11 +38,6 @@ import { Route as dashboardDashboardCoursesChar91courseIdChar93LessonsChar91less
 import { Route as adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93IndexRouteImport } from './routes/(admin)/admin/courses/[$id]/modules/[$moduleId]/lessons/[$lessonId]/index'
 import { Route as adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRouteImport } from './routes/(admin)/admin/courses/[$id]/modules/[$moduleId]/lessons/[$lessonId]/activities/[$activityId]/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const adminRouteRoute = adminRouteRouteImport.update({
   id: '/(admin)',
   getParentRoute: () => rootRouteImport,
@@ -45,6 +45,15 @@ const adminRouteRoute = adminRouteRouteImport.update({
 const dashboardRouteRoute = dashboardRouteRouteImport.update({
   id: '/(dashboard)',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicIndexRoute = PublicIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const ApiUploadthingRouteRoute = ApiUploadthingRouteRouteImport.update({
   id: '/api/uploadthing',
@@ -71,11 +80,33 @@ const dashboardDashboardIndexRoute = dashboardDashboardIndexRouteImport.update({
   path: '/dashboard/',
   getParentRoute: () => dashboardRouteRoute,
 } as any)
+const PublicAboutIndexRoute = PublicAboutIndexRouteImport.update({
+  id: '/about/',
+  path: '/about/',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicContactIndexRoute = PublicContactIndexRouteImport.update({
+  id: '/contact/',
+  path: '/contact/',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const adminAdminAnalyticsIndexRoute =
+  adminAdminAnalyticsIndexRouteImport.update({
+    id: '/admin/analytics/',
+    path: '/admin/analytics/',
+    getParentRoute: () => adminRouteRoute,
+  } as any)
+const adminAdminAssignmentsIndexRoute =
+  adminAdminAssignmentsIndexRouteImport.update({
+    id: '/admin/assignments/',
+    path: '/admin/assignments/',
+    getParentRoute: () => adminRouteRoute,
+  } as any)
 const adminAdminCoursesIndexRoute = adminAdminCoursesIndexRouteImport.update({
   id: '/admin/courses/',
   path: '/admin/courses/',
@@ -167,13 +198,17 @@ const adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91les
   )
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof PublicIndexRoute
   '/api/uploadthing': typeof ApiUploadthingRouteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin/': typeof adminAdminIndexRoute
   '/login/': typeof authLoginIndexRoute
   '/sign-up/': typeof authSignUpIndexRoute
   '/dashboard/': typeof dashboardDashboardIndexRoute
+  '/about/': typeof PublicAboutIndexRoute
+  '/contact/': typeof PublicContactIndexRoute
+  '/admin/analytics/': typeof adminAdminAnalyticsIndexRoute
+  '/admin/assignments/': typeof adminAdminAssignmentsIndexRoute
   '/admin/courses/': typeof adminAdminCoursesIndexRoute
   '/admin/settings/': typeof adminAdminSettingsIndexRoute
   '/admin/students/': typeof adminAdminStudentsIndexRoute
@@ -190,13 +225,17 @@ export interface FileRoutesByFullPath {
   '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/': typeof adminAdminCoursesChar91idChar93ModulesChar91moduleIdChar93LessonsChar91lessonIdChar93ActivitiesChar91activityIdChar93IndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/api/uploadthing': typeof ApiUploadthingRouteRoute
+  '/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/admin': typeof adminAdminIndexRoute
   '/login': typeof authLoginIndexRoute
   '/sign-up': typeof authSignUpIndexRoute
   '/dashboard': typeof dashboardDashboardIndexRoute
+  '/about': typeof PublicAboutIndexRoute
+  '/contact': typeof PublicContactIndexRoute
+  '/admin/analytics': typeof adminAdminAnalyticsIndexRoute
+  '/admin/assignments': typeof adminAdminAssignmentsIndexRoute
   '/admin/courses': typeof adminAdminCoursesIndexRoute
   '/admin/settings': typeof adminAdminSettingsIndexRoute
   '/admin/students': typeof adminAdminStudentsIndexRoute
@@ -214,15 +253,20 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/(admin)': typeof adminRouteRouteWithChildren
   '/(dashboard)': typeof dashboardRouteRouteWithChildren
+  '/_public': typeof PublicRouteRouteWithChildren
   '/api/uploadthing': typeof ApiUploadthingRouteRoute
+  '/_public/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/(admin)/admin/': typeof adminAdminIndexRoute
   '/(auth)/login/': typeof authLoginIndexRoute
   '/(auth)/sign-up/': typeof authSignUpIndexRoute
   '/(dashboard)/dashboard/': typeof dashboardDashboardIndexRoute
+  '/_public/about/': typeof PublicAboutIndexRoute
+  '/_public/contact/': typeof PublicContactIndexRoute
+  '/(admin)/admin/analytics/': typeof adminAdminAnalyticsIndexRoute
+  '/(admin)/admin/assignments/': typeof adminAdminAssignmentsIndexRoute
   '/(admin)/admin/courses/': typeof adminAdminCoursesIndexRoute
   '/(admin)/admin/settings/': typeof adminAdminSettingsIndexRoute
   '/(admin)/admin/students/': typeof adminAdminStudentsIndexRoute
@@ -248,6 +292,10 @@ export interface FileRouteTypes {
     | '/login/'
     | '/sign-up/'
     | '/dashboard/'
+    | '/about/'
+    | '/contact/'
+    | '/admin/analytics/'
+    | '/admin/assignments/'
     | '/admin/courses/'
     | '/admin/settings/'
     | '/admin/students/'
@@ -264,13 +312,17 @@ export interface FileRouteTypes {
     | '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/api/uploadthing'
+    | '/'
     | '/api/auth/$'
     | '/admin'
     | '/login'
     | '/sign-up'
     | '/dashboard'
+    | '/about'
+    | '/contact'
+    | '/admin/analytics'
+    | '/admin/assignments'
     | '/admin/courses'
     | '/admin/settings'
     | '/admin/students'
@@ -287,15 +339,20 @@ export interface FileRouteTypes {
     | '/admin/courses/$id/modules/$moduleId/lessons/$lessonId/activities/$activityId'
   id:
     | '__root__'
-    | '/'
     | '/(admin)'
     | '/(dashboard)'
+    | '/_public'
     | '/api/uploadthing'
+    | '/_public/'
     | '/api/auth/$'
     | '/(admin)/admin/'
     | '/(auth)/login/'
     | '/(auth)/sign-up/'
     | '/(dashboard)/dashboard/'
+    | '/_public/about/'
+    | '/_public/contact/'
+    | '/(admin)/admin/analytics/'
+    | '/(admin)/admin/assignments/'
     | '/(admin)/admin/courses/'
     | '/(admin)/admin/settings/'
     | '/(admin)/admin/students/'
@@ -313,9 +370,9 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   adminRouteRoute: typeof adminRouteRouteWithChildren
   dashboardRouteRoute: typeof dashboardRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   ApiUploadthingRouteRoute: typeof ApiUploadthingRouteRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   authLoginIndexRoute: typeof authLoginIndexRoute
@@ -324,13 +381,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(admin)': {
       id: '/(admin)'
       path: ''
@@ -344,6 +394,20 @@ declare module '@tanstack/react-router' {
       fullPath: ''
       preLoaderRoute: typeof dashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public/': {
+      id: '/_public/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
     '/api/uploadthing': {
       id: '/api/uploadthing'
@@ -380,12 +444,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof dashboardDashboardIndexRouteImport
       parentRoute: typeof dashboardRouteRoute
     }
+    '/_public/about/': {
+      id: '/_public/about/'
+      path: '/about'
+      fullPath: '/about/'
+      preLoaderRoute: typeof PublicAboutIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/contact/': {
+      id: '/_public/contact/'
+      path: '/contact'
+      fullPath: '/contact/'
+      preLoaderRoute: typeof PublicContactIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/(admin)/admin/analytics/': {
+      id: '/(admin)/admin/analytics/'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics/'
+      preLoaderRoute: typeof adminAdminAnalyticsIndexRouteImport
+      parentRoute: typeof adminRouteRoute
+    }
+    '/(admin)/admin/assignments/': {
+      id: '/(admin)/admin/assignments/'
+      path: '/admin/assignments'
+      fullPath: '/admin/assignments/'
+      preLoaderRoute: typeof adminAdminAssignmentsIndexRouteImport
+      parentRoute: typeof adminRouteRoute
     }
     '/(admin)/admin/courses/': {
       id: '/(admin)/admin/courses/'
@@ -490,6 +582,8 @@ declare module '@tanstack/react-router' {
 
 interface adminRouteRouteChildren {
   adminAdminIndexRoute: typeof adminAdminIndexRoute
+  adminAdminAnalyticsIndexRoute: typeof adminAdminAnalyticsIndexRoute
+  adminAdminAssignmentsIndexRoute: typeof adminAdminAssignmentsIndexRoute
   adminAdminCoursesIndexRoute: typeof adminAdminCoursesIndexRoute
   adminAdminSettingsIndexRoute: typeof adminAdminSettingsIndexRoute
   adminAdminStudentsIndexRoute: typeof adminAdminStudentsIndexRoute
@@ -501,6 +595,8 @@ interface adminRouteRouteChildren {
 
 const adminRouteRouteChildren: adminRouteRouteChildren = {
   adminAdminIndexRoute: adminAdminIndexRoute,
+  adminAdminAnalyticsIndexRoute: adminAdminAnalyticsIndexRoute,
+  adminAdminAssignmentsIndexRoute: adminAdminAssignmentsIndexRoute,
   adminAdminCoursesIndexRoute: adminAdminCoursesIndexRoute,
   adminAdminSettingsIndexRoute: adminAdminSettingsIndexRoute,
   adminAdminStudentsIndexRoute: adminAdminStudentsIndexRoute,
@@ -547,10 +643,26 @@ const dashboardRouteRouteWithChildren = dashboardRouteRoute._addFileChildren(
   dashboardRouteRouteChildren,
 )
 
+interface PublicRouteRouteChildren {
+  PublicIndexRoute: typeof PublicIndexRoute
+  PublicAboutIndexRoute: typeof PublicAboutIndexRoute
+  PublicContactIndexRoute: typeof PublicContactIndexRoute
+}
+
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicIndexRoute: PublicIndexRoute,
+  PublicAboutIndexRoute: PublicAboutIndexRoute,
+  PublicContactIndexRoute: PublicContactIndexRoute,
+}
+
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   adminRouteRoute: adminRouteRouteWithChildren,
   dashboardRouteRoute: dashboardRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   ApiUploadthingRouteRoute: ApiUploadthingRouteRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   authLoginIndexRoute: authLoginIndexRoute,

@@ -3,9 +3,10 @@ import { db } from '@/db/index'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 
 import { auth } from '#/lib/auth'
-import { and, eq, ilike, or } from 'drizzle-orm'
+import { and, eq, ilike, ne, or } from 'drizzle-orm'
 import {
   activities,
+  activityAttempts,
   bookmarks,
   courseModules,
   courses,
@@ -15,33 +16,82 @@ import {
 } from '#/db/schema'
 import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
-import type { Activity } from '../../types'
+import { requireAdmin } from '#/lib/require-admin'
+import type {
+  Activity,
+  ActivityContent,
+  CodingChallengeContent,
+  PracticeContent,
+  QuizContent,
+} from '../../types'
+
+function redactLearnerContent(
+  type: Activity['type'],
+  content: ActivityContent | null,
+): ActivityContent | null {
+  if (!content) return content
+
+  if (type === 'practice') {
+    const practice = content as PracticeContent
+    return {
+      ...practice,
+      questions: practice.questions.map((question) => ({
+        ...question,
+        answer: '',
+      })),
+    }
+  }
+
+  if (type === 'quiz') {
+    const quiz = content as QuizContent
+    return {
+      ...quiz,
+      questions: quiz.questions.map((question) => ({
+        ...question,
+        correctAnswer: '',
+      })),
+    }
+  }
+
+  if (type === 'coding_challenge') {
+    const challenge = content as CodingChallengeContent
+    return {
+      ...challenge,
+      solution: undefined,
+      testCases: [],
+    }
+  }
+
+  return content
+}
 
 const idSchema = z.string().uuid()
 const courseByIdSchema = z.object({
   id: z.string().uuid(),
   courseId: z.string().uuid(),
 })
+const querySchema = z.object({
+  query: z.string().optional(),
+})
 
-export const getCoursesList = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-    if (!session) {
-      throw new Error('You need to have an account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed')
-    }
+export const getCoursesList = createServerFn({ method: 'GET' })
+  .validator(querySchema)
+  .handler(async ({ data }) => {
+    await requireAdmin('view courses')
+    const q = data.query?.trim()
     const coursesList = await db.query.courses.findMany({
+      where: q
+        ? or(
+            ilike(courses.title, `%${q}%`),
+            ilike(courses.description, `%${q}%`),
+          )
+        : undefined,
       with: {
         modules: true,
       },
     })
     return coursesList
-  },
-)
+  })
 
 export const getCourseById = createServerFn({ method: 'GET' })
   .validator(courseByIdSchema)
@@ -64,12 +114,11 @@ export const getCourseById = createServerFn({ method: 'GET' })
           with: {
             lessons: {
               with: {
-                progress: true,
-                activities: {
-                  with: {
-                    attempts: true,
-                  },
-                },
+                progress: isAdmin
+                  ? true
+                  : {
+                      where: eq(lessonProgress.userId, session.user.id),
+                    },
               },
             },
           },
@@ -77,7 +126,10 @@ export const getCourseById = createServerFn({ method: 'GET' })
         enrollments: isAdmin
           ? true
           : {
-              where: (e, { eq }) => eq(e.userId, session.user.id),
+              where: and(
+                eq(enrollments.userId, session.user.id),
+                ne(enrollments.status, 'dropped'),
+              ),
             },
       },
     })
@@ -88,15 +140,7 @@ export const getCourseById = createServerFn({ method: 'GET' })
 export const getActivityById = createServerFn({ method: 'GET' })
   .validator(idSchema)
   .handler(async ({ data: id }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-    if (!session) {
-      throw new Error('You need to have an account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed')
-    }
+    await requireAdmin('view activities')
     const activity = await db.query.activities.findFirst({
       where: eq(activities.id, id),
     })
@@ -115,11 +159,48 @@ export const getLessonById = createServerFn({ method: 'GET' })
 
     const isAdmin = session.user.role === 'admin'
 
+    const lesson = await db.query.lessons.findFirst({
+      where: eq(lessons.id, id),
+      with: {
+        module: {
+          columns: {
+            courseId: true,
+          },
+          with: {
+            course: {
+              columns: {
+                status: true,
+              },
+            },
+          },
+        },
+        progress: {
+          where: eq(lessonProgress.userId, session.user.id),
+        },
+        activities: {
+          with: {
+            attempts: {
+              where: eq(activityAttempts.userId, session.user.id),
+            },
+          },
+        },
+      },
+    })
+
+    if (!lesson || lesson.module.courseId !== courseId) {
+      throw new Error('Lesson not found in this course')
+    }
+
     if (!isAdmin) {
+      if (lesson.module.course.status !== 'published') {
+        throw new Error('Course is not available')
+      }
+
       const enrollment = await db.query.enrollments.findFirst({
         where: and(
           eq(enrollments.userId, session.user.id),
-          eq(enrollments.courseId, courseId),
+          eq(enrollments.courseId, lesson.module.courseId),
+          ne(enrollments.status, 'dropped'),
         ),
       })
       if (!enrollment) {
@@ -127,18 +208,12 @@ export const getLessonById = createServerFn({ method: 'GET' })
       }
     }
 
-    const lesson = await db.query.lessons.findFirst({
-      where: eq(lessons.id, id),
-      with: {
-        progress: true,
-        activities: {
-          with: {
-            attempts: true,
-          },
-        },
-      },
-    })
-    return { ...lesson, activities: lesson?.activities as Activity[] | any }
+    const activitiesList = lesson.activities.map((activity) => ({
+      ...activity,
+      content: redactLearnerContent(activity.type, activity.content),
+    }))
+
+    return { ...lesson, activities: activitiesList as Activity[] }
   })
 
 export const courseQueryOptions = (id: string) =>
@@ -150,15 +225,7 @@ export const courseQueryOptions = (id: string) =>
 export const getModuleList = createServerFn({ method: 'GET' })
   .validator(idSchema)
   .handler(async ({ data: id }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-    if (!session) {
-      throw new Error('You need to have an account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed')
-    }
+    await requireAdmin('view modules')
     const modulesList = await db.query.courseModules.findMany({
       where: eq(courseModules.courseId, id),
       with: {
@@ -171,15 +238,7 @@ export const getModuleList = createServerFn({ method: 'GET' })
 export const getLessonsList = createServerFn({ method: 'GET' })
   .validator(idSchema)
   .handler(async ({ data: id }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-    if (!session) {
-      throw new Error('You need to have an account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed')
-    }
+    await requireAdmin('view lessons')
     const lessonsList = await db.query.lessons.findMany({
       where: eq(lessons.moduleId, id),
       with: {
@@ -193,12 +252,7 @@ const lessonIdSchema = z.string().uuid()
 export const getActivitiesList = createServerFn({ method: 'GET' })
   .validator(lessonIdSchema)
   .handler(async ({ data: lessonId }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-    if (!session) throw new Error('You need to have an account')
-    if (session.user.role !== 'admin')
-      throw new Error('You are not allowed to view activities')
+    await requireAdmin('view activities')
 
     const list = await db.query.activities.findMany({
       where: eq(activities.lessonId, lessonId),
@@ -212,17 +266,11 @@ export const getActivitiesList = createServerFn({ method: 'GET' })
     })
     return list
   })
-const publishedLessonsSchema = z.string()
+const publishedLessonsSchema = z.string().optional()
 export const getPublishedCourses = createServerFn({ method: 'GET' })
   .validator(publishedLessonsSchema)
   .handler(async ({ data: query }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-    if (!session) {
-      throw new Error('You need to have an account')
-    }
-    const q = query.trim()
+    const q = query?.trim()
     const coursesList = await db
       .select()
       .from(courses)

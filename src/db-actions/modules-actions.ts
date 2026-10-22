@@ -1,22 +1,22 @@
-import { auth } from '#/lib/auth'
 import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeaders } from '@tanstack/react-start/server'
 import z from 'zod'
 import { db } from '#/db/index'
 import { courseModules } from '#/db/schema'
 import { and, eq } from 'drizzle-orm'
+import { requireAdmin } from '#/lib/require-admin'
+
 const createModuleSchema = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
-  position: z.number(),
-  courseId: z.string(),
+  position: z.number().int().nonnegative(),
+  courseId: z.string().uuid(),
 })
 const editeModuleSchema = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
-  position: z.number(),
-  courseId: z.string(),
-  moduleId: z.string(),
+  position: z.number().int().nonnegative(),
+  courseId: z.string().uuid(),
+  moduleId: z.string().uuid(),
 })
 const deleteModuleeSchema = z.object({
   moduleId: z.string().uuid(),
@@ -24,16 +24,7 @@ const deleteModuleeSchema = z.object({
 export const createModule = createServerFn({ method: 'POST' })
   .validator(createModuleSchema)
   .handler(async ({ data }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-
-    if (!session) {
-      throw new Error('You need to have account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed to create Module')
-    }
+    await requireAdmin('create module')
 
     const [module] = await db
       .insert(courseModules)
@@ -51,16 +42,7 @@ export const createModule = createServerFn({ method: 'POST' })
 export const editeModule = createServerFn({ method: 'POST' })
   .validator(editeModuleSchema)
   .handler(async ({ data }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-
-    if (!session) {
-      throw new Error('You need to have account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed to edite Module')
-    }
+    await requireAdmin('edit module')
 
     const [module] = await db
       .update(courseModules)
@@ -82,21 +64,12 @@ export const editeModule = createServerFn({ method: 'POST' })
 export const deleteModule = createServerFn({ method: 'POST' })
   .validator(deleteModuleeSchema)
   .handler(async ({ data }) => {
-    const session = await auth.api.getSession({
-      headers: await getRequestHeaders(),
-    })
-
-    if (!session) {
-      throw new Error('You need to have an account')
-    }
-    if (session.user.role !== 'admin') {
-      throw new Error('You are not allowed to delete the status')
-    }
+    await requireAdmin('delete module')
     const { moduleId } = data
-    const deleteModule = await db
+    const deletedModule = await db
       .delete(courseModules)
       .where(eq(courseModules.id, moduleId))
       .returning()
 
-    return deleteModule
+    return deletedModule
   })

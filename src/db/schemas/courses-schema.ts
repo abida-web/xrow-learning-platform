@@ -259,3 +259,9 @@ export const bookmarks = pgTable(
     ),
   }),
 )
+export const platformSettings = pgTable('platform_settings', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  platformName: text('platform_name').notNull(),
+  description: text('description'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})

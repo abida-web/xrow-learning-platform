@@ -1,9 +1,25 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect, Outlet  } from '@tanstack/react-router'
 import DashboardSidebar from './dashboard/-components/DashboardSideBar'
-import { Outlet } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+import { auth } from '#/lib/auth'
+import { getRequestHeaders } from '@tanstack/react-start/server'
+
+const getSession = createServerFn({ method: 'GET' }).handler(async () => {
+  const session = await auth.api.getSession({
+    headers: await getRequestHeaders(),
+  })
+  return session
+})
 
 export const Route = createFileRoute('/(dashboard)')({
   component: StudentDashboard,
+  beforeLoad: async () => {
+    const session = await getSession()
+
+    if (!session) {
+      throw redirect({ to: '/login' })
+    }
+  },
 })
 
 function StudentDashboard() {

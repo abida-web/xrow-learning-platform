@@ -244,17 +244,15 @@ type ModuleItemProps = {
       id: string
       title: string
       position: number
-      progress:
-        | {
-            id: string
-            createdAt: Date
-            updatedAt: Date
-            userId: string
-            status: 'completed' | 'in_progress' | 'not_started'
-            lessonId: string
-            submittedAt: Date | null
-          }
-        | undefined
+      progress: {
+        id: string
+        createdAt: Date
+        updatedAt: Date
+        userId: string
+        status: 'completed' | 'in_progress' | 'not_started'
+        lessonId: string
+        submittedAt: Date | null
+      }[]
     }>
   }
   isEnrolled: boolean
@@ -325,9 +323,9 @@ function ModuleItem({ module, isEnrolled, courseId }: ModuleItemProps) {
           ) : (
             <ul className="space-y-2 text-slate-950">
               {lessons.map((lesson) => {
-                const isCompleted = lesson.progress?.status === 'completed'
+                const isCompleted = lesson.progress[0]?.status === 'completed'
                 const firstIncompleteLesson = lessons.find(
-                  (less) => less.progress?.status !== 'completed',
+                  (less) => less.progress[0]?.status !== 'completed',
                 )
                 const unlockedLessonId = firstIncompleteLesson?.id ?? null
                 const isUnlocked = isCompleted || lesson.id === unlockedLessonId

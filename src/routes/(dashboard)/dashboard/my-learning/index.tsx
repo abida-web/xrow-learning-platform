@@ -1,8 +1,7 @@
 import { Button } from '#/components/ui/button'
 import { studentLearningData } from '#/db-queries/studen-queries'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute  } from '@tanstack/react-router'
 import {
   BookOpen,
   CheckCircle2,

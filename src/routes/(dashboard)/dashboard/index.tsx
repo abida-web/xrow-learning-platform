@@ -7,7 +7,10 @@ import { courseModules, courses, lessons } from '#/db/schema'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { and, eq, ilike, or } from 'drizzle-orm'
+import { and, eq, ilike } from 'drizzle-orm'
+import { auth } from '#/lib/auth'
+import { getRequestHeaders } from '@tanstack/react-start/server'
+import { z } from 'zod'
 import {
   ArrowRight,
   ArrowRightIcon,
@@ -21,9 +24,14 @@ import {
 import { useState } from 'react'
 
 export const getSearchData = createServerFn({ method: 'GET' })
-  .validator((data: { query: string }) => data)
+  .validator(z.object({ query: z.string().trim().max(100) }))
   .handler(async ({ data }) => {
-    const q = data.query.trim()
+    const session = await auth.api.getSession({
+      headers: await getRequestHeaders(),
+    })
+    if (!session) throw new Error('You need to have an account')
+
+    const q = data.query
     if (q.length < 2) {
       return { courses: [], modules: [], lessons: [] }
     }
@@ -35,7 +43,9 @@ export const getSearchData = createServerFn({ method: 'GET' })
           courseName: courses.title,
         })
         .from(courses)
-        .where(ilike(courses.title, `%${q}%`))
+        .where(
+          and(eq(courses.status, 'published'), ilike(courses.title, `%${q}%`)),
+        )
         .limit(5),
 
       db
@@ -45,7 +55,13 @@ export const getSearchData = createServerFn({ method: 'GET' })
           courseId: courseModules.courseId,
         })
         .from(courseModules)
-        .where(ilike(courseModules.title, `%${q}%`))
+        .innerJoin(courses, eq(courses.id, courseModules.courseId))
+        .where(
+          and(
+            eq(courses.status, 'published'),
+            ilike(courseModules.title, `%${q}%`),
+          ),
+        )
         .limit(5),
       db
         .select({
@@ -59,7 +75,9 @@ export const getSearchData = createServerFn({ method: 'GET' })
         .from(lessons)
         .innerJoin(courseModules, eq(courseModules.id, lessons.moduleId))
         .innerJoin(courses, eq(courses.id, courseModules.courseId))
-        .where(ilike(lessons.title, `%${q}%`))
+        .where(
+          and(eq(courses.status, 'published'), ilike(lessons.title, `%${q}%`)),
+        )
         .limit(5),
     ])
     return { courses: courseRows, modules: moduleRows, lessons: lessonRows }

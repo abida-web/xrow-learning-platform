@@ -132,6 +132,14 @@ function RouteComponent() {
           practiceQueAns: practiceQueAns[activityId] ?? {},
         },
       }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['lesson', lessonId] }),
+        queryClient.invalidateQueries({
+          queryKey: ['lesson-progress', lessonId],
+        }),
+      ])
+    },
   })
   const quizMutation = useMutation({
     mutationFn: ({ activityId }: { activityId: string }) =>
@@ -139,17 +147,23 @@ function RouteComponent() {
         data: { activityId, courseId, quizAns: quizAns[activityId] ?? {} },
       }),
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: ['lesson-progress', lessonId],
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['lesson', lessonId] }),
+        queryClient.invalidateQueries({
+          queryKey: ['lesson-progress', lessonId],
+        }),
+      ]),
   })
   const codingMutation = useMutation({
     mutationFn: ({ activityId, code }: { activityId: string; code: string }) =>
       submitcodingChallenge({ data: { activityId, courseId, code } }),
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: ['lesson-progress', lessonId],
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['lesson', lessonId] }),
+        queryClient.invalidateQueries({
+          queryKey: ['lesson-progress', lessonId],
+        }),
+      ]),
   })
   const assignmentMutation = useMutation({
     mutationFn: ({
@@ -160,9 +174,12 @@ function RouteComponent() {
       githubUrl: string
     }) => submitAssignment({ data: { activityId, courseId, githubUrl } }),
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: ['lesson-progress', lessonId],
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['lesson', lessonId] }),
+        queryClient.invalidateQueries({
+          queryKey: ['lesson-progress', lessonId],
+        }),
+      ]),
   })
 
   const isBookmarked = bookmarks.some((b) => b.lessonId === lessonId)
@@ -328,7 +345,7 @@ function RouteComponent() {
             <div className="space-y-8">
               {activities.map((activity) => {
                 const userAttempts = getUserAttempts(
-                  activity as Activity & { attempts?: AnyAttempt[] },
+                  activity,
                 )
                 const lastAttempt = userAttempts[0]
                 const attemptsUsed = userAttempts.length
@@ -543,7 +560,10 @@ function RouteComponent() {
                                             const selected =
                                               quizAnswers[index] === option
                                             const correct =
-                                              option === question.correctAnswer
+                                              option ===
+                                              (submittedQuiz?.results[index]
+                                                ?.correctAnswer ??
+                                                question.correctAnswer)
                                             const tone = submittedQuiz
                                               ? correct
                                                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
@@ -752,9 +772,14 @@ function RouteComponent() {
                               <Badge variant="secondary">
                                 {activity.content.submissionType === 'url'
                                   ? 'Project URL'
-                                  : activity.content.submissionType}
+                                  : activity.content.submissionType === 'file'
+                                    ? 'File link'
+                                    : activity.content.submissionType === 'text'
+                                      ? 'Written answer'
+                                      : activity.content.submissionType}
                               </Badge>
                             </div>
+
                             {typeof activity.content.maxScore === 'number' && (
                               <div className="mt-4 text-sm text-slate-500">
                                 Maximum score:{' '}
@@ -763,17 +788,26 @@ function RouteComponent() {
                                 </span>
                               </div>
                             )}
-                            {activity.content.submissionType === 'url' && (
+
+                            {/* url / file → single-line input bar */}
+                            {(activity.content.submissionType === 'url' ||
+                              activity.content.submissionType === 'file') && (
                               <div className="mt-5">
                                 <Label
                                   htmlFor={`assignment-${activity.id}`}
                                   className="text-sm text-slate-700"
                                 >
-                                  GitHub repository URL
+                                  {activity.content.submissionType === 'url'
+                                    ? 'Submission URL'
+                                    : 'File link'}
                                 </Label>
                                 <Input
                                   id={`assignment-${activity.id}`}
-                                  type="url"
+                                  type={
+                                    activity.content.submissionType === 'url'
+                                      ? 'url'
+                                      : 'text'
+                                  }
                                   value={
                                     githubUrl[activity.id] ??
                                     lastAttempt?.githubUrl ??
@@ -785,13 +819,49 @@ function RouteComponent() {
                                       [activity.id]: e.target.value,
                                     }))
                                   }
-                                  placeholder="https://github.com/username/repository"
+                                  placeholder={
+                                    activity.content.submissionType === 'url'
+                                      ? 'https://github.com/username/repository'
+                                      : 'Paste a link to your uploaded file'
+                                  }
                                   disabled={alreadySubmittedAssignment}
                                   className="mt-2"
                                 />
                               </div>
                             )}
+
+                            {/* anything else (text / custom) → textarea */}
+                            {activity.content.submissionType !== 'url' &&
+                              activity.content.submissionType !== 'file' && (
+                                <div className="mt-5">
+                                  <Label
+                                    htmlFor={`assignment-${activity.id}`}
+                                    className="text-sm text-slate-700"
+                                  >
+                                    Your answer
+                                  </Label>
+                                  <textarea
+                                    id={`assignment-${activity.id}`}
+                                    value={
+                                      githubUrl[activity.id] ??
+                                      lastAttempt?.githubUrl ??
+                                      ''
+                                    }
+                                    onChange={(e) =>
+                                      setGithubUrl((prev) => ({
+                                        ...prev,
+                                        [activity.id]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={'Write your response here...'}
+                                    disabled={alreadySubmittedAssignment}
+                                    rows={8}
+                                    className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
+                                  />
+                                </div>
+                              )}
                           </div>
+
                           <SubmitButton
                             icon={<Send className="mr-2 size-4" />}
                             pending={
@@ -814,6 +884,7 @@ function RouteComponent() {
                                 : 'Submit assignment'
                             }
                           />
+
                           {alreadySubmittedAssignment && (
                             <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />

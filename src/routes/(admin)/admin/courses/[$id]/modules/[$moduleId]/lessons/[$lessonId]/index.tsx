@@ -1,6 +1,6 @@
 import { Button } from '#/components/ui/button'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link  } from '@tanstack/react-router'
 import {
   EllipsisVertical,
   ListChecks,
@@ -55,7 +55,6 @@ import { UploadButton } from '#/utils/uploadthing'
 import { createServerFn } from '@tanstack/react-start'
 import { UTApi } from 'uploadthing/server'
 import { requireAdmin } from '#/lib/require-admin'
-import { Link } from '@tanstack/react-router'
 
 export const deleteFileFromUploadthing = createServerFn({ method: 'POST' })
   .validator((url: string) => url)
@@ -229,7 +228,7 @@ function RouteComponent() {
   }
   function openEditLesson(activity: Activity) {
     setEditingActivity(activity)
-    setSelectedType(activity.type as ActivityType)
+    setSelectedType(activity.type)
     setVideoUrl(null)
 
     switch (activity.type) {

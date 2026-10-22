@@ -11,7 +11,7 @@ import { auth } from '#/lib/auth'
 import { db } from '@/db/index'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { and, count, desc, eq, max, notExists, sql, sum } from 'drizzle-orm'
+import { and, count, eq, max, ne } from 'drizzle-orm'
 
 export const studentLearningData = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -24,41 +24,43 @@ export const studentLearningData = createServerFn({ method: 'GET' }).handler(
     const [totalEnrollments] = await db
       .select({ total: count() })
       .from(enrollments)
-      .where(eq(enrollments.userId, session.user.id))
-    const [totalCompletedLessons] = await db
-      .select({ total: count() })
-      .from(lessonProgress)
       .where(
         and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
+    const [learningTotals] = await db
+      .select({
+        totalLessons: count(lessons.id),
+        completedLessons: count(lessonProgress.id),
+      })
+      .from(enrollments)
+      .innerJoin(courses, eq(courses.id, enrollments.courseId))
+      .leftJoin(courseModules, eq(courseModules.courseId, courses.id))
+      .leftJoin(lessons, eq(lessons.moduleId, courseModules.id))
+      .leftJoin(
+        lessonProgress,
+        and(
+          eq(lessonProgress.lessonId, lessons.id),
           eq(lessonProgress.userId, session.user.id),
           eq(lessonProgress.status, 'completed'),
         ),
       )
-    const [totalLessons] = await db.select({ total: count() }).from(lessons)
-    const totalProgress =
-      totalLessons.total > 0
-        ? Math.round((totalCompletedLessons.total / totalLessons.total) * 100)
-        : 0
-
-    const completedCourses = await db
-      .select()
-      .from(courses)
-      .innerJoin(enrollments, eq(enrollments.courseId, courses.id))
       .where(
         and(
           eq(enrollments.userId, session.user.id),
-          sql`(SELECT COUNT(*) FROM ${lessons}
-             INNER JOIN ${courseModules} ON ${courseModules.id} = ${lessons.moduleId}
-             WHERE ${courseModules.courseId} = ${courses.id})
-            =
-            (SELECT COUNT(*) FROM ${lessonProgress}
-             INNER JOIN ${lessons} ON ${lessons.id} = ${lessonProgress.lessonId}
-             INNER JOIN ${courseModules} ON ${courseModules.id} = ${lessons.moduleId}
-             WHERE ${courseModules.courseId} = ${courses.id}
-               AND ${lessonProgress.userId} = ${session.user.id}
-               AND ${lessonProgress.status} = 'completed')`,
+          ne(enrollments.status, 'dropped'),
         ),
       )
+    const totalProgress =
+      learningTotals.totalLessons > 0
+        ? Math.round(
+            (learningTotals.completedLessons / learningTotals.totalLessons) *
+              100,
+          )
+        : 0
+
     const coursesProgress = await db
       .select({
         id: courses.id,
@@ -78,8 +80,19 @@ export const studentLearningData = createServerFn({ method: 'GET' }).handler(
           eq(lessonProgress.status, 'completed'),
         ),
       )
-      .where(eq(enrollments.userId, session.user.id))
+      .where(
+        and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
       .groupBy(courses.id)
+
+    const completedCourses = coursesProgress.filter(
+      (course) =>
+        course.totalLessons > 0 &&
+        course.completedLessons >= course.totalLessons,
+    ).length
 
     return {
       totalEnrollments: totalEnrollments.total,
@@ -107,7 +120,12 @@ export const studentProgressData = createServerFn({ method: 'GET' }).handler(
     const [totalEnrollments] = await db
       .select({ total: count().mapWith(Number) })
       .from(enrollments)
-      .where(eq(enrollments.userId, session.user.id))
+      .where(
+        and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
 
     const coursesProgress = await db
       .select({
@@ -128,7 +146,12 @@ export const studentProgressData = createServerFn({ method: 'GET' }).handler(
           eq(lessonProgress.status, 'completed'),
         ),
       )
-      .where(eq(enrollments.userId, session.user.id))
+      .where(
+        and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
       .groupBy(courses.id, courses.title)
 
     const [enrollmentsProgress] = await db
@@ -148,7 +171,12 @@ export const studentProgressData = createServerFn({ method: 'GET' }).handler(
           eq(lessonProgress.status, 'completed'),
         ),
       )
-      .where(eq(enrollments.userId, session.user.id))
+      .where(
+        and(
+          eq(enrollments.userId, session.user.id),
+          ne(enrollments.status, 'dropped'),
+        ),
+      )
 
     const courseAvgProgress =
       enrollmentsProgress.totalLessons > 0
@@ -166,16 +194,6 @@ export const studentProgressData = createServerFn({ method: 'GET' }).handler(
         and(
           eq(activityAttempts.userId, session.user.id),
           eq(activityAttempts.status, 'submitted'),
-        ),
-      )
-
-    const [totalcompletedLessons] = await db
-      .select({ total: count().mapWith(Number) })
-      .from(lessonProgress)
-      .where(
-        and(
-          eq(lessonProgress.userId, session.user.id),
-          eq(lessonProgress.status, 'completed'),
         ),
       )
 
@@ -204,7 +222,7 @@ export const studentProgressData = createServerFn({ method: 'GET' }).handler(
       courseAvgProgress,
       totalSubmittedActvities: totalSubmittedActvities.total,
       activitieAttemptsScore,
-      totalcompletedLessons: totalcompletedLessons.total,
+      totalcompletedLessons: enrollmentsProgress.totalCompleted,
     }
   },
 )
